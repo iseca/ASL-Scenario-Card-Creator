@@ -1173,7 +1173,6 @@ function render() {
     ${freeGroupsHTML(pi, p.groups)}
     <span class="ctl pctl">
       <button type="button" data-act="addGroup" data-p="panels.${pi}">+ Counter row</button>
-      <button type="button" data-act="panelSide" data-p="panels.${pi}">Switch to ${p.side === "A" ? "Side 2" : "Side 1"}</button>
       ${s.backFrom === pi ? `<button type="button" data-act="backHere" data-i="${pi + 1}">Return to front page</button>`
         : (s.backFrom === null || pi < s.backFrom) ? `<button type="button" data-act="backHere" data-i="${pi}">Move this and below to back page</button>` : ""}
       ${s.panels.length > 1 ? `<button type="button" data-act="delPanel" data-p="panels.${pi}">Remove panel</button>` : ""}
@@ -1220,7 +1219,7 @@ function render() {
   <div class="trc" style="grid-template-columns: minmax(0,1fr) repeat(${n}, 50px) 58px">
     <div class="trl">
       ${s.trc.rows.map((r, i) => `<div class="trr"><span class="sym sm">${sideSym(r.side)}</span>${ed(`trc.rows.${i}.html`, "", i === 0 ? sideLabel(r.side).toUpperCase() + " Sets up First" : sideLabel(r.side).toUpperCase() + " Moves First", { single: true })}</div>`).join("")}
-      <span class="ctl swap"><button type="button" data-act="swapRows" title="Swap which side is on each row">Swap sides</button></span>
+      <span class="ctl swap"><button type="button" data-act="swapRows" title="Swap the chart rows and order-of-battle panels">Swap sides</button></span>
     </div>
     ${s.trc.turns.map((t, i) => `<button type="button" class="turn f-${t.fill || "none"}" data-act="turn" data-i="${i}" aria-label="Turn ${i + 1} options${t.half ? ", game ends in the first half of this turn" : ""}">${t.half ? `<svg class="half" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="100,0 100,100 0,100" fill="#d4202a"/></svg>` : ""}${(() => {
       /* reinforcements: the side that moves first goes in the upper-left corner, the side that sets up first in the upper-right */
@@ -1701,7 +1700,6 @@ function act(a, p, btn) {
       L[0].inline = false;                      /* the first row always starts the panel */
       break;
     }
-    case "panelSide": { const pn = get(p); pn.side = pn.side === "A" ? "B" : "A"; break; }
     case "delPanel": {
       const { idx } = parentOf(p);
       confirmTwice(btn, "Click again to remove", () => {

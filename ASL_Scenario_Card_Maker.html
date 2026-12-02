@@ -526,7 +526,7 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
 
 <header class="bar">
   <div class="bar-top">
-    <div class="brand"><span class="mark" id="brandMark">ASL</span><span>Scenario Card Maker</span><span class="ver" title="Version 1.5.7-freeform, built 2026-12-02">v1.5.7-freeform</span></div>
+    <div class="brand"><span class="mark" id="brandMark">ASL</span><span>Scenario Card Maker</span><span class="ver" title="Version 1.5.8-freeform, built 2026-12-02">v1.5.8-freeform</span></div>
     <div class="tg" role="group" aria-label="Zoom">
       <button type="button" class="btn" id="zOut" title="Zoom out" aria-label="Zoom out">−</button>
       <button type="button" class="btn zlbl" id="zLbl" title="Actual size (100%)">100%</button>
@@ -1995,7 +1995,6 @@ function render() {
     ${freeGroupsHTML(pi, p.groups)}
     <span class="ctl pctl">
       <button type="button" data-act="addGroup" data-p="panels.${pi}">+ Counter row</button>
-      <button type="button" data-act="panelSide" data-p="panels.${pi}">Switch to ${p.side === "A" ? "Side 2" : "Side 1"}</button>
       ${s.backFrom === pi ? `<button type="button" data-act="backHere" data-i="${pi + 1}">Return to front page</button>`
         : (s.backFrom === null || pi < s.backFrom) ? `<button type="button" data-act="backHere" data-i="${pi}">Move this and below to back page</button>` : ""}
       ${s.panels.length > 1 ? `<button type="button" data-act="delPanel" data-p="panels.${pi}">Remove panel</button>` : ""}
@@ -2042,7 +2041,7 @@ function render() {
   <div class="trc" style="grid-template-columns: minmax(0,1fr) repeat(${n}, 50px) 58px">
     <div class="trl">
       ${s.trc.rows.map((r, i) => `<div class="trr"><span class="sym sm">${sideSym(r.side)}</span>${ed(`trc.rows.${i}.html`, "", i === 0 ? sideLabel(r.side).toUpperCase() + " Sets up First" : sideLabel(r.side).toUpperCase() + " Moves First", { single: true })}</div>`).join("")}
-      <span class="ctl swap"><button type="button" data-act="swapRows" title="Swap which side is on each row">Swap sides</button></span>
+      <span class="ctl swap"><button type="button" data-act="swapRows" title="Swap the chart rows and order-of-battle panels">Swap sides</button></span>
     </div>
     ${s.trc.turns.map((t, i) => `<button type="button" class="turn f-${t.fill || "none"}" data-act="turn" data-i="${i}" aria-label="Turn ${i + 1} options${t.half ? ", game ends in the first half of this turn" : ""}">${t.half ? `<svg class="half" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="100,0 100,100 0,100" fill="#d4202a"/></svg>` : ""}${(() => {
       /* reinforcements: the side that moves first goes in the upper-left corner, the side that sets up first in the upper-right */
@@ -2523,7 +2522,6 @@ function act(a, p, btn) {
       L[0].inline = false;                      /* the first row always starts the panel */
       break;
     }
-    case "panelSide": { const pn = get(p); pn.side = pn.side === "A" ? "B" : "A"; break; }
     case "delPanel": {
       const { idx } = parentOf(p);
       confirmTwice(btn, "Click again to remove", () => {
@@ -3145,7 +3143,7 @@ async function snapshot(target = sheet) {
   } finally { target.classList.remove("exporting"); scaler.style.transform = prev; window.scrollTo(sx, sy); }
 }
 async function busy(btn, fn) { const t = btn.textContent; btn.disabled = true; btn.textContent = "Working…"; try { await fn(); } catch (e) { toast(e.message || "Export failed."); } finally { btn.textContent = t; setSaveUI(); } }
-const APP_VERSION = "1.5.7-freeform";
+const APP_VERSION = "1.5.8-freeform";
 $("bSave").addEventListener("click", (e) => busy(e.currentTarget, () => offer(baseName() + ".json", JSON.stringify({ ...state, appVersion: APP_VERSION }))));
 $("bPng").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   const two = !sheet2.hidden;
