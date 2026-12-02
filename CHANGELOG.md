@@ -5,9 +5,6 @@ The version number shows next to the title in the app's toolbar, and cards saved
 
 Numbering: from v1.5 on, each change gets the next third number (1.5.1, 1.5.2 …) until the next major upgrade, which moves to a new second number (1.6). The first number goes up for a big change such as a new template.
 
-## 1.5.7 — 2026-12-02
-- **Swap sides** on the Turn Record Chart now also swaps the sides' order-of-battle panels. Multiple panels for the same side stay in their existing order.
-
 ## 1.5.6 — 2026-11-17
 - Saved files (card .json, PNG, PDF) are named in upper case by default, e.g. `A102-RACE-TO-THE-RIVER.pdf`, `…-FRONT.png`, `…-BACK.png`.
 - Zoom for the card page: − / + buttons (50%–300%), the percentage button returns to actual size, and Fit sizes the card to the window (the old behaviour). Ctrl/⌘ + mouse wheel or a trackpad pinch over the card also zooms. The zoom level is remembered in this browser; zooming never changes the exported card.
