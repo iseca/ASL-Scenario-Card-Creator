@@ -424,7 +424,8 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
 .palx:hover { background: rgba(0,0,0,.08); }
 .palx:focus-visible { outline: 2px solid var(--accent); }
 .palctl { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 12px 6px; }
-.palctl select, .palctl input { height: 30px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; background: var(--paper-ui, #fff); color: var(--ink); font: 13px var(--f-ui); min-width: 0; }
+.palctl select, .palctl input { height: 30px; border: 1px solid var(--line); border-radius: 4px; padding: 0 8px; color-scheme: light; background: #fff; color: #111; font: 13px var(--f-ui); min-width: 0; }
+.palctl input::placeholder { color: #444; opacity: 1; }
 .palcats { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 12px 8px; }
 .palcats button { all: unset; cursor: pointer; padding: 3px 8px; border: 1px solid var(--line); border-radius: 12px; font-size: 12px; }
 .palcats button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
@@ -526,7 +527,7 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
 
 <header class="bar">
   <div class="bar-top">
-    <div class="brand"><span class="mark" id="brandMark">ASL</span><span>Scenario Card Maker</span><span class="ver" title="Version 1.5.9-freeform, built 2026-12-02">v1.5.9-freeform</span></div>
+    <div class="brand"><span class="mark" id="brandMark">ASL</span><span>Scenario Card Maker</span><span class="ver" title="Version 1.5.10-freeform, built 2026-12-02">v1.5.10-freeform</span></div>
     <div class="tg" role="group" aria-label="Zoom">
       <button type="button" class="btn" id="zOut" title="Zoom out" aria-label="Zoom out">−</button>
       <button type="button" class="btn zlbl" id="zLbl" title="Actual size (100%)">100%</button>
@@ -3151,7 +3152,7 @@ async function snapshot(target = sheet) {
   } finally { target.classList.remove("exporting"); scaler.style.transform = prev; window.scrollTo(sx, sy); }
 }
 async function busy(btn, fn) { const t = btn.textContent; btn.disabled = true; btn.textContent = "Working…"; try { await fn(); } catch (e) { toast(e.message || "Export failed."); } finally { btn.textContent = t; setSaveUI(); } }
-const APP_VERSION = "1.5.9-freeform";
+const APP_VERSION = "1.5.10-freeform";
 $("bSave").addEventListener("click", (e) => busy(e.currentTarget, () => offer(baseName() + ".json", JSON.stringify({ ...state, appVersion: APP_VERSION }))));
 $("bPng").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   const two = !sheet2.hidden;
