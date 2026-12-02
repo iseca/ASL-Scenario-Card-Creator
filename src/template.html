@@ -1653,7 +1653,17 @@ function act(a, p, btn) {
       });
       return;
     }
-    case "swapRows": state.trc.rows.reverse(); break;
+    case "swapRows": {
+      state.trc.rows.reverse();
+      /* Keep every OB panel with its side when the chart sides trade places.
+         A stable partition preserves the order of multiple panels for one side. */
+      const firstSide = state.trc.rows[0].side;
+      state.panels = [
+        ...state.panels.filter(panel => panel.side === firstSide),
+        ...state.panels.filter(panel => panel.side !== firstSide),
+      ];
+      break;
+    }
     case "secUp": case "secDown": {
       const i = parentOf(p).idx, j = a === "secUp" ? i - 1 : i + 1, L = state.sections;
       if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; break;
