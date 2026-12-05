@@ -324,47 +324,17 @@ function blHexSize(info) {
   if (Math.abs(hw - 56.25) > 6) hw = 56.25; if (Math.abs(hh - 64.5) > 7) hh = 64.5;
   return { hw, hh };
 }
-/* Shaded areas fill whole hexes (L.hexShade, on unless turned off): every hex whose centre is inside the
-   area's box is shaded, so the shading's outline runs along the hexsides. The box then snaps to the lines
-   halfway between rows of hex centres, so no centre sits on its edge.
-   With hexShade off the box itself is shaded and snaps to half hexes, as before. */
-const blHexMode = () => BL.layout.hexShade !== false;
+/* Shaded areas snap to the hex grid of the board underneath. Across the hex columns the snap lines are
+   every third of a column: the column centres and the vertical lines through the hex corners (on a turned
+   board, where the hexes stand on a point, the vertical lines are the hexsides, every half hex).
+   Along the columns they are every half hex: the hexsides and the hex centres. */
 function blHexAt(x, y) {
-  const L = BL.layout, hex = blHexMode();
+  const L = BL.layout;
   for (const b of L.boards) { const info = blInfo(b.key); if (!info) continue; const bx = blBox(b, info); if (x >= b.x - 1 && x <= b.x + bx.w + 1 && y >= b.y - 1 && y <= b.y + bx.h + 1) {
     const { hw, hh } = blHexSize(info); const r = (b.rot || 0) % 180 !== 0;
-    /* hex centres: every hw across the columns, every hh/2 along them (the columns alternate) */
-    const ax = hex ? { o: hw / 2, s: hw } : { o: 0, s: hw / 2 }, ay = hex ? { o: hh / 4, s: hh / 2 } : { o: 0, s: hh / 2 };
-    const X = r ? ay : ax, Y = r ? ax : ay;
-    return { ox: b.x + X.o, oy: b.y + Y.o, sx: X.s, sy: Y.s };
+    return { ox: b.x, oy: b.y, sx: r ? hh / 2 : hw / 3, sy: r ? hw / 3 : hh / 2 };
   } }
-  return hex ? { ox: 28.125, oy: 16.125, sx: 56.25, sy: 32.25 } : { ox: 0, oy: 0, sx: 28.125, sy: 32.25 };
-}
-/* the hexes a shaded box covers, as polygons in layout coordinates (one list for all boards) */
-function blShadePolys(r) {
-  const out = [];
-  for (const b of BL.layout.boards) {
-    const info = blInfo(b.key); if (!info) continue;
-    const bx = blBox(b, info); if (r.x > b.x + bx.w || r.x + r.w < b.x || r.y > b.y + bx.h || r.y + r.h < b.y) continue;
-    const { hw, hh } = blHexSize(info), R = hw / 1.5, cols = Math.round(info.w / hw) + 1, rows = Math.round(info.h / hh);
-    for (let n = 0; n < cols; n++) {
-      for (let k = 0; k <= rows; k++) {
-        const c = { x: n * hw, y: n % 2 ? k * hh : hh / 2 + k * hh }; if (c.y > info.h + 1) continue;
-        const p = blFromBoard(b, info, c);
-        if (p.x <= r.x || p.x >= r.x + r.w || p.y <= r.y || p.y >= r.y + r.h) continue;
-        out.push([[R, 0], [R / 2, hh / 2], [-R / 2, hh / 2], [-R, 0], [-R / 2, -hh / 2], [R / 2, -hh / 2]].map(([dx, dy]) => blFromBoard(b, info, { x: c.x + dx, y: c.y + dy })));
-      }
-    }
-  }
-  return out;
-}
-/* the red shading in the workspace: one SVG path, clipped to the boards so it never spills past their edges */
-function blShadeSVG() {
-  const L = BL.layout, s = BL.scale, X = (v) => ((v - BL.ox) * s).toFixed(1), Y = (v) => ((v - BL.oy) * s).toFixed(1);
-  if (!blHexMode() || !L.shades.length) return "";
-  const d = L.shades.flatMap(blShadePolys).map(P => "M" + P.map(q => X(q.x) + " " + Y(q.y)).join("L") + "Z").join("");
-  const clip = L.boards.map(b => { const info = blInfo(b.key); if (!info) return ""; const bx = blBox(b, info); return `<rect x="${X(b.x)}" y="${Y(b.y)}" width="${(bx.w * s).toFixed(1)}" height="${(bx.h * s).toFixed(1)}"/>`; }).join("");
-  return `<svg class="blshade" width="100%" height="100%" aria-hidden="true"><defs><clipPath id="blClip">${clip}</clipPath></defs><path clip-path="url(#blClip)" d="${d}"/></svg>`;
+  return { ox: 0, oy: 0, sx: 18.75, sy: 32.25 };
 }
 const blSnapTo = (v, o, s) => o + Math.round((v - o) / s) * s;
 /* board-local (unturned) ⇄ layout coordinates */
@@ -485,10 +455,9 @@ async function blDraw() {
     if (L.labels) { const p = blLabelSpot(b, info); top.push(`<span class="bll" style="left:${X(p.x)}px;top:${Y(p.y)}px;transform:translate(${-p.ax * 100}%,${-p.ay * 100}%)">${esc(b.name)}</span>`); }
   });
   parts.push(...mid);
-  parts.push(blShadeSVG());
   L.shades.forEach((r, i) => {
     const sel = BL.sel?.t === "s" && BL.sel.i === i;
-    parts.push(`<div class="bls${sel ? " sel" : ""}${blHexMode() ? " hex" : ""}" data-s="${i}" style="left:${X(r.x)}px;top:${Y(r.y)}px;width:${r.w * s}px;height:${r.h * s}px"><span class="blh" data-h="${i}"></span></div>`);
+    parts.push(`<div class="bls${sel ? " sel" : ""}" data-s="${i}" style="left:${X(r.x)}px;top:${Y(r.y)}px;width:${r.w * s}px;height:${r.h * s}px"><span class="blh" data-h="${i}"></span></div>`);
   });
   $("blWsIn").innerHTML = (parts.join("") + top.join("")) || `<p class="palmsg">Click a board on the left to start the layout. Boards snap together when their edges meet.</p>`;
   $("blUsed").textContent = L.boards.length ? "In use: boards " + blUsed() : "No boards yet.";
@@ -497,7 +466,7 @@ async function blDraw() {
   $("blRot").textContent = t === "o" ? "Turn 60°" : "Rotate 90°";
   $("blRot").title = t === "o" ? "Turn the selected overlay one hexside (R)" : "Turn the selected board a quarter turn (R)";
   $("blNote").hidden = BL.target !== "board"; $("blNote").disabled = !L.boards.length;
-  $("blLabels").checked = !!L.labels; $("blHexShade").checked = blHexMode();
+  $("blLabels").checked = !!L.labels;
 }
 /* pointer handling in the workspace: drag boards, overlays and shaded areas; resize shaded areas */
 function blToLayout(e) { const r = $("blWsIn").getBoundingClientRect(); return { x: (e.clientX - r.left) / BL.scale + BL.ox, y: (e.clientY - r.top) / BL.scale + BL.oy }; }
@@ -530,13 +499,25 @@ function blPointerMove(e) {
     return;
   }
   if (d.t === "b") { const b = L.boards[d.i]; b.x = p.x - d.dx; b.y = p.y - d.dy; }
-  if (d.t === "s") { const s = L.shades[d.i]; s.x = p.x - d.dx; s.y = p.y - d.dy; }
-  if (d.t === "resize") { const s = L.shades[d.i]; s.w = Math.max(20, p.x - s.x); s.h = Math.max(20, p.y - s.y); }
+  /* shaded areas snap to the hex lines as they move (hold Alt to place freely) */
+  if (d.t === "s") {
+    const s = L.shades[d.i]; s.x = p.x - d.dx; s.y = p.y - d.dy;
+    if (!e.altKey) {
+      /* line up the edge that lies on a board (left/top first, else right/bottom) */
+      const lx = blBoardAt({ x: s.x + 1, y: s.y + s.h / 2 }) ? s.x + 1 : s.x + s.w - 1, ty = blBoardAt({ x: s.x + s.w / 2, y: s.y + 1 }) ? s.y + 1 : s.y + s.h - 1;
+      const g = blHexAt(lx, s.y + s.h / 2), h = blHexAt(s.x + s.w / 2, ty);
+      s.x = lx < s.x + 2 ? blSnapTo(s.x, g.ox, g.sx) : blSnapTo(s.x + s.w, g.ox, g.sx) - s.w;
+      s.y = ty < s.y + 2 ? blSnapTo(s.y, h.oy, h.sy) : blSnapTo(s.y + s.h, h.oy, h.sy) - s.h;
+    }
+  }
+  if (d.t === "resize") {
+    const s = L.shades[d.i]; let x1 = p.x, y1 = p.y;
+    if (!e.altKey) { const g = blHexAt(x1 - 1, y1 - 1); x1 = blSnapTo(x1, g.ox, g.sx); y1 = blSnapTo(y1, g.oy, g.sy); }
+    s.w = Math.max(10, x1 - s.x); s.h = Math.max(10, y1 - s.y);
+  }
   const el = d.t === "b" ? $("blWsIn").querySelector(`.blb[data-i="${d.i}"]`) : $("blWsIn").querySelector(`.bls[data-s="${d.i}"]`);
   const o = d.t === "b" ? L.boards[d.i] : L.shades[d.i];
   if (el) { el.style.left = (o.x - d.ox) * d.scale + "px"; el.style.top = (o.y - d.oy) * d.scale + "px"; if (d.t === "resize") { el.style.width = o.w * d.scale + "px"; el.style.height = o.h * d.scale + "px"; } }
-  /* the shaded hexes follow the box as it moves */
-  if (d.t !== "b" && blHexMode()) { const old = $("blWsIn").querySelector(".blshade"); if (old) old.outerHTML = blShadeSVG(); }
 }
 async function blPointerUp() {
   const d = BL.drag; BL.drag = null; if (!d) return;
@@ -550,11 +531,6 @@ async function blPointerUp() {
       if (nb && nb.id !== o.bid) { const ni = blInfo(nb.key), lp = blToBoard(nb, ni, at); o.bid = nb.id; o.x = lp.x - im.snap[0]; o.y = lp.y - im.snap[1]; }
       await blSnapOverlay(o);
     }
-  }
-  if (d.t === "s" || d.t === "resize") {
-    const s = L.shades[d.i], g = blHexAt(s.x + 1, s.y + 1);
-    const x1 = blSnapTo(s.x + s.w, g.ox, g.sx), y1 = blSnapTo(s.y + s.h, g.oy, g.sy);
-    s.x = blSnapTo(s.x, g.ox, g.sx); s.y = blSnapTo(s.y, g.oy, g.sy); s.w = Math.max(g.sx, x1 - s.x); s.h = Math.max(g.sy, y1 - s.y);
   }
   blDraw();
 }
@@ -588,12 +564,7 @@ async function blRender(maxSide = 1600) {
   g.save(); g.beginPath();
   for (const b of L.boards) { const info = blInfo(b.key); if (!info) continue; const bx = blBox(b, info); g.rect((b.x - ext.x0) * s, (b.y - ext.y0) * s, bx.w * s, bx.h * s); }
   g.clip(); g.fillStyle = "rgba(205,25,25,.38)";
-  if (blHexMode()) {
-    /* all shaded hexes in one path, filled once, so neighbouring hexes leave no seams */
-    g.beginPath();
-    for (const P of L.shades.flatMap(blShadePolys)) { P.forEach((q, j) => g[j ? "lineTo" : "moveTo"]((q.x - ext.x0) * s, (q.y - ext.y0) * s)); g.closePath(); }
-    g.fill();
-  } else for (const r of L.shades) g.fillRect((r.x - ext.x0) * s, (r.y - ext.y0) * s, r.w * s, r.h * s);
+  for (const r of L.shades) g.fillRect((r.x - ext.x0) * s, (r.y - ext.y0) * s, r.w * s, r.h * s);
   g.restore();
   if (L.labels) {
     for (const b of L.boards) {
