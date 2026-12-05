@@ -527,7 +527,7 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
 
 <header class="bar">
   <div class="bar-top">
-    <div class="brand"><span class="mark" id="brandMark">ASL</span><span>Scenario Card Maker</span><span class="ver" title="Version 1.5.7-freeform, built 2026-12-04">v1.5.7-freeform</span></div>
+    <div class="brand"><span class="mark" id="brandMark">ASL</span><span>Scenario Card Maker</span><span class="ver" title="Version 1.5.8-freeform, built 2026-12-04">v1.5.8-freeform</span></div>
     <div class="tg" role="group" aria-label="Zoom">
       <button type="button" class="btn" id="zOut" title="Zoom out" aria-label="Zoom out">−</button>
       <button type="button" class="btn zlbl" id="zLbl" title="Actual size (100%)">100%</button>
@@ -3164,7 +3164,7 @@ async function snapshot(target = sheet) {
   } finally { target.classList.remove("exporting"); scaler.style.transform = prev; window.scrollTo(sx, sy); }
 }
 async function busy(btn, fn) { const t = btn.textContent; btn.disabled = true; btn.textContent = "Working…"; try { await fn(); } catch (e) { toast(e.message || "Export failed."); } finally { btn.textContent = t; setSaveUI(); } }
-const APP_VERSION = "1.5.7-freeform";
+const APP_VERSION = "1.5.8-freeform";
 $("bSave").addEventListener("click", (e) => busy(e.currentTarget, () => offer(baseName() + ".json", JSON.stringify({ ...state, appVersion: APP_VERSION }))));
 $("bPng").addEventListener("click", (e) => busy(e.currentTarget, async () => {
   const two = !sheet2.hidden;
