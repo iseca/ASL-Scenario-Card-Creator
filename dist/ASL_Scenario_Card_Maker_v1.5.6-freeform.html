@@ -693,7 +693,7 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
       <div class="bltools">
         <button type="button" class="btn" id="blRot" title="Turn the selected board a quarter turn (R)">Rotate 90°</button>
         <button type="button" class="btn" id="blRev" title="Turn the selected board end for end">Reverse</button>
-        <button type="button" class="btn" id="blShade" title="Add a shaded area to show what is out of play; drag it, and drag its corner to size it. Its edges snap to the vertical hex lines and the hexsides; hold Alt to place it freely">+ Shaded area</button>
+        <button type="button" class="btn" id="blShade" title="Add a shaded area to show what is out of play; drag it, and drag its corner to size it">+ Shaded area</button>
         <button type="button" class="btn" id="blDel" title="Remove the selected board or shaded area (Delete)">Remove</button>
         <label><input type="checkbox" id="blLabels"> Board &amp; overlay IDs on the card</label>
         <span class="blzoom" role="group" aria-label="Zoom"><button type="button" class="btn sq" id="blZoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button><output id="blZoomPct">100%</output><button type="button" class="btn sq" id="blZoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" class="btn" id="blZoomFit" title="Fit the whole layout (0)">Fit</button></span>
@@ -1289,27 +1289,14 @@ function blHexSize(info) {
   if (Math.abs(hw - 56.25) > 6) hw = 56.25; if (Math.abs(hh - 64.5) > 7) hh = 64.5;
   return { hw, hh };
 }
-<<<<<<< HEAD:dist/ASL_Scenario_Card_Maker_v1.5.6-freeform.html
 /* shaded areas snap to half hexes of the board underneath */
-=======
-/* Shaded areas snap to the hex grid of the board underneath. Across the hex columns the snap lines are
-   every third of a column: the column centres and the vertical lines through the hex corners (on a turned
-   board, where the hexes stand on a point, the vertical lines are the hexsides, every half hex).
-   Along the columns they are every half hex: the hexsides and the hex centres. */
->>>>>>> main:dist/ASL_Scenario_Card_Maker_v1.5.7.html
 function blHexAt(x, y) {
   const L = BL.layout;
   for (const b of L.boards) { const info = blInfo(b.key); if (!info) continue; const bx = blBox(b, info); if (x >= b.x - 1 && x <= b.x + bx.w + 1 && y >= b.y - 1 && y <= b.y + bx.h + 1) {
     const { hw, hh } = blHexSize(info); const r = (b.rot || 0) % 180 !== 0;
-<<<<<<< HEAD:dist/ASL_Scenario_Card_Maker_v1.5.6-freeform.html
     return { ox: b.x, oy: b.y, sx: (r ? hh : hw) / 2, sy: (r ? hw : hh) / 2 };
   } }
   return { ox: 0, oy: 0, sx: 28.125, sy: 32.25 };
-=======
-    return { ox: b.x, oy: b.y, sx: r ? hh / 2 : hw / 3, sy: r ? hw / 3 : hh / 2 };
-  } }
-  return { ox: 0, oy: 0, sx: 18.75, sy: 32.25 };
->>>>>>> main:dist/ASL_Scenario_Card_Maker_v1.5.7.html
 }
 const blSnapTo = (v, o, s) => o + Math.round((v - o) / s) * s;
 /* board-local (unturned) ⇄ layout coordinates */
@@ -1474,22 +1461,8 @@ function blPointerMove(e) {
     return;
   }
   if (d.t === "b") { const b = L.boards[d.i]; b.x = p.x - d.dx; b.y = p.y - d.dy; }
-  /* shaded areas snap to the hex lines as they move (hold Alt to place freely) */
-  if (d.t === "s") {
-    const s = L.shades[d.i]; s.x = p.x - d.dx; s.y = p.y - d.dy;
-    if (!e.altKey) {
-      /* line up the edge that lies on a board (left/top first, else right/bottom) */
-      const lx = blBoardAt({ x: s.x + 1, y: s.y + s.h / 2 }) ? s.x + 1 : s.x + s.w - 1, ty = blBoardAt({ x: s.x + s.w / 2, y: s.y + 1 }) ? s.y + 1 : s.y + s.h - 1;
-      const g = blHexAt(lx, s.y + s.h / 2), h = blHexAt(s.x + s.w / 2, ty);
-      s.x = lx < s.x + 2 ? blSnapTo(s.x, g.ox, g.sx) : blSnapTo(s.x + s.w, g.ox, g.sx) - s.w;
-      s.y = ty < s.y + 2 ? blSnapTo(s.y, h.oy, h.sy) : blSnapTo(s.y + s.h, h.oy, h.sy) - s.h;
-    }
-  }
-  if (d.t === "resize") {
-    const s = L.shades[d.i]; let x1 = p.x, y1 = p.y;
-    if (!e.altKey) { const g = blHexAt(x1 - 1, y1 - 1); x1 = blSnapTo(x1, g.ox, g.sx); y1 = blSnapTo(y1, g.oy, g.sy); }
-    s.w = Math.max(10, x1 - s.x); s.h = Math.max(10, y1 - s.y);
-  }
+  if (d.t === "s") { const s = L.shades[d.i]; s.x = p.x - d.dx; s.y = p.y - d.dy; }
+  if (d.t === "resize") { const s = L.shades[d.i]; s.w = Math.max(20, p.x - s.x); s.h = Math.max(20, p.y - s.y); }
   const el = d.t === "b" ? $("blWsIn").querySelector(`.blb[data-i="${d.i}"]`) : $("blWsIn").querySelector(`.bls[data-s="${d.i}"]`);
   const o = d.t === "b" ? L.boards[d.i] : L.shades[d.i];
   if (el) { el.style.left = (o.x - d.ox) * d.scale + "px"; el.style.top = (o.y - d.oy) * d.scale + "px"; if (d.t === "resize") { el.style.width = o.w * d.scale + "px"; el.style.height = o.h * d.scale + "px"; } }
@@ -1506,6 +1479,11 @@ async function blPointerUp() {
       if (nb && nb.id !== o.bid) { const ni = blInfo(nb.key), lp = blToBoard(nb, ni, at); o.bid = nb.id; o.x = lp.x - im.snap[0]; o.y = lp.y - im.snap[1]; }
       await blSnapOverlay(o);
     }
+  }
+  if (d.t === "s" || d.t === "resize") {
+    const s = L.shades[d.i], g = blHexAt(s.x + 1, s.y + 1);
+    const x1 = blSnapTo(s.x + s.w, g.ox, g.sx), y1 = blSnapTo(s.y + s.h, g.oy, g.sy);
+    s.x = blSnapTo(s.x, g.ox, g.sx); s.y = blSnapTo(s.y, g.oy, g.sy); s.w = Math.max(g.sx, x1 - s.x); s.h = Math.max(g.sy, y1 - s.y);
   }
   blDraw();
 }
