@@ -6,7 +6,7 @@ The version number shows next to the title in the app's toolbar, and cards saved
 Numbering: from v1.5 on, each change gets the next third number (1.5.1, 1.5.2 …) until the next major upgrade, which moves to a new second number (1.6). The first number goes up for a big change such as a new template.
 
 ## 1.5.7 — 2026-12-04
-- Board layout: shaded areas shade whole hexes, so their edges follow the hexsides (the vertical hexsides on a turned board, the zigzag of hexsides elsewhere). Every hex whose centre is inside the dashed box is shaded; the box snaps between rows of hex centres and the shading follows it live while you drag. "Shade whole hexes" (on by default) switches back to plain rectangles.
+- Board layout: shaded-area edges snap to the vertical hex lines while you drag or size them. On an unturned board those are the lines through the hex corners and the hex centres (every ⅓ column); on a turned board, the vertical hexsides (every half hex). Top and bottom edges snap to the hexsides and hex centres. Hold Alt to place an area freely.
 
 ## 1.5.6 — 2026-11-17
 - Saved files (card .json, PNG, PDF) are named in upper case by default, e.g. `A102-RACE-TO-THE-RIVER.pdf`, `…-FRONT.png`, `…-BACK.png`.

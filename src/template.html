@@ -489,10 +489,6 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
 .bll { position: absolute; z-index: 5; background: #ffffffd9; padding: 1px 7px; border-radius: 2px; font-weight: 700; font-size: 13px; pointer-events: none; white-space: nowrap; }
 .bls { position: absolute; background: rgba(205,25,25,.38); outline: 1px dashed #fff8; cursor: move; z-index: 3; }
 .bls.sel { outline: 2px solid var(--edit); }
-.bls.hex { background: transparent; outline: 1px dashed #ffffffb0; box-shadow: inset 0 0 0 1px #0000004d; }
-.bls.hex.sel { outline: 2px dashed var(--edit); }
-.blshade { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 3; }
-.blshade path { fill: rgba(205,25,25,.38); }
 .blh { position: absolute; right: -6px; bottom: -6px; width: 12px; height: 12px; background: #fff; border: 2px solid var(--edit); border-radius: 2px; cursor: nwse-resize; }
 .blused { padding: 8px 12px; border-top: 1px solid var(--line); background: var(--rail); font-weight: 600; }
 #tblPop { width: 360px; }
@@ -681,9 +677,8 @@ body.tpl-asl .only-sasl, body.tpl-sasl .only-asl { display: none !important; }
       <div class="bltools">
         <button type="button" class="btn" id="blRot" title="Turn the selected board a quarter turn (R)">Rotate 90°</button>
         <button type="button" class="btn" id="blRev" title="Turn the selected board end for end">Reverse</button>
-        <button type="button" class="btn" id="blShade" title="Add a shaded area to show what is out of play; drag it, and drag its corner to size it">+ Shaded area</button>
+        <button type="button" class="btn" id="blShade" title="Add a shaded area to show what is out of play; drag it, and drag its corner to size it. Its edges snap to the vertical hex lines and the hexsides; hold Alt to place it freely">+ Shaded area</button>
         <button type="button" class="btn" id="blDel" title="Remove the selected board or shaded area (Delete)">Remove</button>
-        <label title="Shade every hex whose centre is inside the shaded area, so its edges follow the hexsides. Turn off to shade the plain rectangle."><input type="checkbox" id="blHexShade"> Shade whole hexes</label>
         <label><input type="checkbox" id="blLabels"> Board &amp; overlay IDs on the card</label>
         <span class="blzoom" role="group" aria-label="Zoom"><button type="button" class="btn sq" id="blZoomOut" aria-label="Zoom out" title="Zoom out (−)">−</button><output id="blZoomPct">100%</output><button type="button" class="btn sq" id="blZoomIn" aria-label="Zoom in" title="Zoom in (+)">+</button><button type="button" class="btn" id="blZoomFit" title="Fit the whole layout (0)">Fit</button></span>
         <span class="sp"></span>
@@ -2471,13 +2466,6 @@ $("blZoomOut").addEventListener("click", () => blZoom((BL.zoom || 1) / 1.4));
 $("blZoomFit").addEventListener("click", () => { BL.zoom = 1; blDraw(); $("blWs").scrollTo(0, 0); });
 $("blWs").addEventListener("wheel", (e) => { if (!(e.ctrlKey || e.metaKey)) return; e.preventDefault(); blZoom((BL.zoom || 1) * (e.deltaY < 0 ? 1.15 : 1 / 1.15)); }, { passive: false });
 $("blLabels").addEventListener("change", (e) => { BL.layout.labels = e.target.checked; blDraw(); });
-$("blHexShade").addEventListener("change", (e) => {
-  BL.layout.hexShade = e.target.checked;
-  /* move each shaded box onto the new mode's snapping lines */
-  BL.layout.shades.forEach(r => { const g = blHexAt(r.x + 1, r.y + 1), x1 = blSnapTo(r.x + r.w, g.ox, g.sx), y1 = blSnapTo(r.y + r.h, g.oy, g.sy);
-    r.x = blSnapTo(r.x, g.ox, g.sx); r.y = blSnapTo(r.y, g.oy, g.sy); r.w = Math.max(g.sx, x1 - r.x); r.h = Math.max(g.sy, y1 - r.y); });
-  blDraw();
-});
 $("blNote").addEventListener("click", () => {
   if (!BL.layout.boards.length) return;
   BL.note = true; toast("The board list will go into the board note when you click Place on card.");
